@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clúster PGM</title>
+<meta name="theme-color" content="#17100C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clúster PGM">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#17100C;overflow:hidden}
+  iframe{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:#F4EFE9}
+  #sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#17100C;transition:opacity .35s;z-index:2}
+  #sp.out{opacity:0;pointer-events:none}
+  #sp b{font:700 22px 'Arial Narrow',Arial,sans-serif;letter-spacing:3px;color:#F4EFE9}
+  .d{display:flex;gap:7px}.d i{width:12px;height:12px;border-radius:50%;animation:p 1.1s infinite ease-in-out}
+  .d i:nth-child(1){background:#2E398B}.d i:nth-child(2){background:#7A3913;animation-delay:.15s}.d i:nth-child(3){background:#B13134;animation-delay:.3s}
+  @keyframes p{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}
+  #off{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));padding:12px 16px;border-radius:12px;background:#B13134;color:#fff;font:600 14px Arial,sans-serif;text-align:center;display:none;z-index:3}
+</style>
+</head>
+<body>
+<div id="sp"><img src="icon-192.png" width="96" height="96" alt="" style="border-radius:24px"><b>CLÚSTER PGM</b><div class="d"><i></i><i></i><i></i></div></div>
+<div id="off">Sin conexión. La app se reconecta sola cuando vuelva internet.</div>
+<script>
+  // ⬇⬇ Pegar acá la URL de la implementación de Apps Script (termina en /exec)
+  var APP_URL = 'PEGAR_URL_EXEC';
+
+  var f = document.createElement('iframe');
+  f.src = APP_URL;
+  f.allow = 'clipboard-write';
+  f.onload = function(){ setTimeout(function(){ document.getElementById('sp').className='out'; }, 250); };
+  document.body.appendChild(f);
+  setTimeout(function(){ document.getElementById('sp').className='out'; }, 8000);
+
+  function red(){ document.getElementById('off').style.display = navigator.onLine ? 'none' : 'block'; }
+  addEventListener('online', function(){ red(); f.src = APP_URL; });
+  addEventListener('offline', red); red();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
