@@ -42,6 +42,17 @@
   addEventListener('online', function(){ red(); f.src = APP_URL; });
   addEventListener('offline', red); red();
 
+  // Guarda una copia de la sesión acá (espacio propio de la app instalada) para que no pida la clave de nuevo.
+  addEventListener('message', function(ev){
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin) || !ev.data || !ev.data.pgm) return;
+    var d = ev.data;
+    try {
+      if (d.pgm === 'set' && /^[a-f0-9]{64}$/.test(d.t)) localStorage.setItem('pgm.t', d.t);
+      else if (d.pgm === 'del') localStorage.removeItem('pgm.t');
+      else if (d.pgm === 'get') ev.source.postMessage({ pgm: 'tok', t: localStorage.getItem('pgm.t') || '' }, ev.origin);
+    } catch (e) {}
+  });
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
