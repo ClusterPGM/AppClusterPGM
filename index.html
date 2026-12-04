@@ -2,12 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Clúster PGM</title>
 <meta name="theme-color" content="#17100C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Clúster PGM">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" type="image/png" href="favicon-64.png?v=3">
@@ -53,6 +53,13 @@
   addEventListener('online', function(){ red(); f.src = urlApp(); });
   addEventListener('offline', red); red();
 
+  // Google le da a la app un poco menos de alto que la pantalla: se estira el marco para que llegue al borde de abajo.
+  function estirar(v){
+    var falta = window.innerHeight - v;
+    if (v > 0 && falta > 2 && falta < 250) f.style.height = (f.getBoundingClientRect().height + falta) + 'px';
+  }
+  addEventListener('resize', function(){ f.style.height = ''; });
+
   // La app avisa cuando entra o sale alguien, para guardar la sesión acá; y puede pedir recargar.
   addEventListener('message', function(ev){
     if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin) || !ev.data || !ev.data.pgm) return;
@@ -61,6 +68,7 @@
       if (d.pgm === 'set' && /^[a-f0-9]{64}$/.test(d.t)) localStorage.setItem('pgm.t', d.t);
       else if (d.pgm === 'del') localStorage.removeItem('pgm.t');
       else if (d.pgm === 'reload') location.reload();
+      else if (d.pgm === 'alto') estirar(+d.v || 0);
     } catch (e) {}
   });
 
