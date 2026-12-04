@@ -33,32 +33,34 @@
   // ⬇⬇ Pegar acá la URL de la implementación de Apps Script (termina en /exec)
   var APP_URL = 'https://script.google.com/macros/s/AKfycbysf-ydpOcvG_Yy4GmyjY2YNHshj_WDfdeidL_LIucsA2m1oM-TGnpaqdUVA1IwWy9I/exec';
 
+  // Datos que se le pasan a la app por la dirección (no se le mandan mensajes al marco de Google):
+  // barra de estado (st), barra de inicio (sb) y la sesión guardada acá (k).
+  function urlApp(){
+    var cs = getComputedStyle(document.getElementById('sa')), k = '';
+    try { k = localStorage.getItem('pgm.t') || ''; } catch (e) {}
+    return APP_URL + (APP_URL.indexOf('?') < 0 ? '?' : '&') + 'st=' + Math.round(parseFloat(cs.paddingTop) || 0) +
+      '&sb=' + Math.round(parseFloat(cs.paddingBottom) || 0) + '&h=' + Math.round(window.innerHeight || 0) + (/^[a-f0-9]{64}$/.test(k) ? '&k=' + k : '');
+  }
+
   var f = document.createElement('iframe');
-  f.src = APP_URL;
+  f.src = urlApp();
   f.allow = 'clipboard-write';
   f.onload = function(){ setTimeout(function(){ document.getElementById('sp').className='out'; }, 250); };
   document.body.appendChild(f);
   setTimeout(function(){ document.getElementById('sp').className='out'; }, 8000);
 
   function red(){ document.getElementById('off').style.display = navigator.onLine ? 'none' : 'block'; }
-  addEventListener('online', function(){ red(); f.src = APP_URL; });
+  addEventListener('online', function(){ red(); f.src = urlApp(); });
   addEventListener('offline', red); red();
 
-  // Le pasa a la app cuánto miden la barra de estado y la barra de inicio del celular.
-  var app = null;
-  function mandarSafe(){ if (!app) return; var cs = getComputedStyle(document.getElementById('sa'));
-    try { app.w.postMessage({ pgm: 'safe', t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 }, app.o); } catch (e) {} }
-  addEventListener('resize', function(){ setTimeout(mandarSafe, 150); });
-
-  // Guarda una copia de la sesión acá (espacio propio de la app instalada) para que no pida la clave de nuevo.
+  // La app avisa cuando entra o sale alguien, para guardar la sesión acá; y puede pedir recargar.
   addEventListener('message', function(ev){
     if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin) || !ev.data || !ev.data.pgm) return;
     var d = ev.data;
     try {
       if (d.pgm === 'set' && /^[a-f0-9]{64}$/.test(d.t)) localStorage.setItem('pgm.t', d.t);
       else if (d.pgm === 'del') localStorage.removeItem('pgm.t');
-      else if (d.pgm === 'hola') { app = { w: ev.source, o: ev.origin }; mandarSafe(); }
-      else if (d.pgm === 'get') ev.source.postMessage({ pgm: 'tok', t: localStorage.getItem('pgm.t') || '' }, ev.origin);
+      else if (d.pgm === 'reload') location.reload();
     } catch (e) {}
   });
 

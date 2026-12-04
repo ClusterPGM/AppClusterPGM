@@ -1,6 +1,6 @@
 // Guarda la "cáscara" de la app (pantalla de carga e íconos) para que abra al instante.
 // Los datos siempre vienen en vivo desde Google (no se guardan acá).
-const V = 'pgm-v7';
+const V = 'pgm-v9';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-64.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
